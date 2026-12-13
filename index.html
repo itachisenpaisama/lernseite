@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farids Lernseite</title>
+<style>
+:root{--bg:#14161c;--surface:#1e212b;--surface2:#262b38;--text:#eceaf2;--muted:#a7aabd;
+--accent:#e8b34b;--accent-text:#1a1405;--good:#4caf7d;--bad:#e05c5c;--border:#343a4d;--radius:14px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent)}
+header{position:sticky;top:0;background:rgba(20,22,28,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--border);z-index:10}
+.nav{max-width:980px;margin:0 auto;padding:10px 16px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.nav .brand{font-weight:700;margin-right:10px;color:var(--text);text-decoration:none}
+.nav a.tab{color:var(--muted);text-decoration:none;padding:7px 12px;border-radius:999px;font-size:.95rem}
+.nav a.tab:hover{color:var(--text);background:var(--surface2)}
+.nav a.tab.active{background:var(--accent);color:var(--accent-text);font-weight:600}
+main{max-width:980px;margin:0 auto;padding:22px 16px 70px}
+h1{font-size:1.7rem;margin:.2em 0 .4em} h2{font-size:1.3rem;margin:1.4em 0 .5em} h3{font-size:1.1rem}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin:14px 0}
+.card.soon{opacity:.65}
+.muted{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.grid .card{margin:0;display:flex;flex-direction:column}
+.grid .card h3{margin:.1em 0 .3em}
+.grid .card p{flex:1;margin:.2em 0 .8em;color:var(--muted);font-size:.95rem}
+.btn{display:inline-block;background:var(--accent);color:var(--accent-text);border:none;border-radius:10px;
+padding:10px 18px;font-size:1rem;font-weight:600;cursor:pointer;text-decoration:none}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.btn.good{background:var(--good);color:#06130c} .btn.bad{background:var(--bad);color:#1c0606}
+.btn:disabled{opacity:.45;cursor:default}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.bar{height:12px;background:var(--surface2);border-radius:999px;overflow:hidden;margin:8px 0}
+.bar>i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.chip{display:inline-block;background:var(--surface2);border:1px solid var(--border);border-radius:999px;
+padding:2px 11px;font-size:.85rem;color:var(--muted);margin:0 6px 6px 0}
+select,input[type=text],input[type=date],input[type=number]{background:var(--surface2);color:var(--text);border:1px solid var(--border);
+border-radius:9px;padding:9px 12px;font-size:1rem}
+label{font-size:.95rem;color:var(--muted)}
+.controls{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:14px 0}
+.qtext{font-size:1.12rem;margin:.4em 0;white-space:pre-line}
+.answer{background:var(--surface2);border-left:4px solid var(--accent);border-radius:8px;padding:12px 16px;margin:14px 0}
+.answer table,.taskbody table{border-collapse:collapse;width:100%;margin:8px 0;font-size:.93rem}
+.answer th,.answer td,.taskbody th,.taskbody td{border:1px solid var(--border);padding:6px 9px;text-align:left}
+.answer th,.taskbody th{background:var(--surface)}
+.opt{display:block;width:100%;text-align:left;background:var(--surface2);color:var(--text);
+border:1px solid var(--border);border-radius:10px;padding:13px 16px;margin:8px 0;font-size:1rem;cursor:pointer}
+.opt:hover{border-color:var(--accent)}
+.opt.correct{background:rgba(76,175,125,.22);border-color:var(--good)}
+.opt.wrong{background:rgba(224,92,92,.2);border-color:var(--bad)}
+.opt:disabled{cursor:default;opacity:.92}
+.bigabbr{font-size:2.6rem;font-weight:800;text-align:center;letter-spacing:.04em;margin:.35em 0}
+.center{text-align:center}
+.timer{font-size:1.6rem;font-weight:700;font-variant-numeric:tabular-nums}
+.timer.low{color:var(--bad)}
+.clozeitem{margin:12px 0}
+.clozeitem input{width:190px;max-width:70vw;padding:6px 10px;margin:2px 4px}
+.clozeitem input.ok{border-color:var(--good);background:rgba(76,175,125,.18)}
+.clozeitem input.no{border-color:var(--bad);background:rgba(224,92,92,.15)}
+.sol{color:var(--good);font-weight:600}
+table.plain{border-collapse:collapse;width:100%}
+table.plain th,table.plain td{border-bottom:1px solid var(--border);padding:9px 8px;text-align:left;vertical-align:top}
+.stat{display:flex;gap:22px;flex-wrap:wrap} .stat div b{font-size:1.5rem;display:block}
+.steps{margin:.4em 0;padding-left:1.3em} .steps li{margin:.35em 0}
+footer{max-width:980px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font-size:.9rem}
+@media (max-width:600px){h1{font-size:1.4rem}.bigabbr{font-size:2rem}}
+</style>
+</head>
+<body>
+<header><nav class="nav" id="nav"></nav></header>
+<main id="app"></main>
+<footer>Dein Fortschritt wird nur lokal in deinem Browser gespeichert. Es gibt kein Konto und keine Datensammlung.</footer>
+<script src="data/modules.js"></script>
+<script src="data/lf6.js"></script>
+<script>
+"use strict";
+const app = document.getElementById("app");
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+let timers = [];
+function clearTimers(){ timers.forEach(clearInterval); timers=[]; }
+function fmtTime(sec){ sec=Math.max(0,sec); return String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0"); }
+function store(mod){
+  const p = mod.id + "_";
+  return {
+    get(k,d){ try{ const v=localStorage.getItem(p+k); return v?JSON.parse(v):d; }catch(e){ return d; } },
+    set(k,v){ try{ localStorage.setItem(p+k, JSON.stringify(v)); }catch(e){} }
+  };
+}
+const SECTIONS = [
+  ["zeitplan","Mein Zeitplan","Deinen eigenen Lernplan erstellen. Du gibst Start, freie Tage und Ziel an."],
+  ["blaetter","Arbeitsblätter","Alle Blätter als PDF. Ansehen oder herunterladen."],
+  ["fragen","Fragenbank","Fragen aus dem Kopf beantworten. Danach Antwort prüfen und ehrlich bewerten."],
+  ["quiz","Quiz","Multiple Choice Fragen mit sofortigem Feedback."],
+  ["abbr","Abkürzungen","Abkürzungen als Karteikarten abrufen. Mit Eselsbrücken und Drill auf Zeit."],
+  ["luecken","Lückentext","Lücken aus dem Kopf ausfüllen. Danach prüfen lassen."],
+  ["probe","Probeklausuren","Klausuren unter Zeit schreiben. Musterlösung erst danach aufdecken."]
+];
+function sectionsFor(mod){
+  const d = window.MODULE_DATA[mod.id] || {};
+  return SECTIONS.filter(([key]) =>
+    key==="zeitplan" ? true :
+    key==="blaetter" ? (mod.sheets||[]).length :
+    key==="fragen" ? (d.fragenbank||[]).length :
+    key==="quiz" ? (d.quiz||[]).length :
+    key==="abbr" ? (d.abbrev||[]).length :
+    key==="luecken" ? (d.cloze||[]).length :
+    key==="probe" ? (d.probes||[]).length : false);
+}
+function renderNav(mod, section){
+  const nav = document.getElementById("nav");
+  let html = `<a class="brand" href="#/">Farids Lernseite</a><a class="tab ${!mod?"active":""}" href="#/">Alle Fächer</a>`;
+  if(mod){
+    html += `<a class="tab ${!section?"active":""}" href="#/modul/${mod.id}">${esc(mod.title)} Start</a>`;
+    html += sectionsFor(mod).map(([key,label]) =>
+      `<a class="tab ${section===key?"active":""}" href="#/modul/${mod.id}/${key}">${label}</a>`).join("");
+  }
+  nav.innerHTML = html;
+}
+
+/* ---------- Hub: alle Fächer ---------- */
+function viewHub(){
+  renderNav(null,null);
+  app.innerHTML = `<h1>Alle Fächer</h1>
+    <p class="muted">Wähle ein Fach aus. Jedes Fach hat eigene Arbeitsblätter, Fragen und Übungen.</p>
+    <div class="grid">${window.MODULES.map(m => `
+      <div class="card ${m.status!=="aktiv"?"soon":""}">
+        <h3>${esc(m.title)}: ${esc(m.subtitle)}</h3>
+        <p>${m.status==="aktiv" ? esc(m.exam||"") : "Dieses Fach kommt noch. Hier steht noch kein Inhalt."}</p>
+        ${m.status==="aktiv"
+          ? `<div class="btnrow" style="margin:0"><a class="btn" href="#/modul/${m.id}">${esc(m.title)} öffnen</a></div>`
+          : `<span class="chip">kommt noch</span>`}
+      </div>`).join("")}</div>
+    <div class="card"><h3 style="margin-top:0">So lernst du mit dieser Seite</h3>
+      <ol class="steps">
+        <li>Wähle oben ein Fach aus.</li>
+        <li>Erstelle zuerst unter „Mein Zeitplan“ deinen eigenen Plan. Du gibst Start, freie Tage und Ziel an.</li>
+        <li>Arbeite dann die Bereiche in dieser Reihenfolge ab: Arbeitsblätter, Fragenbank, Quiz, Abkürzungen, Lückentext, Probeklausuren.</li>
+        <li>Beantworte jede Frage zuerst aus dem Kopf. Prüfe die Antwort erst danach.</li>
+        <li>Bewerte dich ehrlich. Fehler kommen auf deine Fehlerliste und werden am nächsten Tag wiederholt.</li>
+      </ol></div>`;
+}
+
+/* ---------- Modul Start ---------- */
+function viewModule(mod){
+  renderNav(mod,null);
+  const d = window.MODULE_DATA[mod.id] || {};
+  const st = store(mod);
+  const ratings = st.get("ratings",{});
+  const known = Object.values(ratings).filter(v=>v==="known").length;
+  const total = (d.fragenbank||[]).length;
+  const quizBest = st.get("quizBest",null), drillBest = st.get("drillBest",null);
+  app.innerHTML = `<h1>${esc(mod.title)}: ${esc(mod.subtitle)}</h1>
+    ${mod.exam?`<p class="muted">${esc(mod.exam)} ${esc(mod.examInfo||"")}</p>`:""}
+    ${mod.topics&&mod.topics.length?`<div class="card"><h3 style="margin-top:0">Themen</h3>
+      <p>${mod.topics.map(t=>`<span class="chip">${esc(t)}</span>`).join("")}</p>
+      ${mod.note?`<p style="margin-bottom:0">${esc(mod.note)}</p>`:""}</div>`:""}
+    <div class="card"><h3 style="margin-top:0">Dein Fortschritt in ${esc(mod.title)}</h3>
+      <div class="stat">
+        <div><b>${known} / ${total}</b><span class="muted">Fragen gewusst</span></div>
+        <div><b>${quizBest===null?"–":quizBest+" / "+(d.quiz||[]).length}</b><span class="muted">Bestes Quiz Ergebnis</span></div>
+        <div><b>${drillBest===null?"–":drillBest+" / "+(d.abbrev||[]).length}</b><span class="muted">Bester Abkürzungsdrill</span></div>
+      </div>
+      <div class="bar"><i style="width:${total?Math.round(known/total*100):0}%"></i></div>
+    </div>
+    <h2>Bereiche</h2>
+    <div class="grid">${sectionsFor(mod).map(([key,label,desc])=>`
+      <div class="card"><h3>${label}</h3><p>${desc}</p>
+      <div class="btnrow" style="margin:0"><a class="btn" href="#/modul/${mod.id}/${key}">${label} öffnen</a></div></div>`).join("")}
+    </div>
+`;
+}
+
+/* ---------- Arbeitsblätter ---------- */
+function viewSheets(mod){
+  renderNav(mod,"blaetter");
+  app.innerHTML = `<h1>${esc(mod.title)} Arbeitsblätter</h1>
+    <p class="muted">Alle Blätter als PDF in Lernreihenfolge. Du kannst jedes Blatt ansehen oder herunterladen.</p>
+    <div class="grid">${mod.sheets.map(s=>`
+      <div class="card"><h3>${esc(s[1])}</h3><p>${esc(s[3])}</p>
+      <p class="muted" style="flex:none">${s[2]} Seiten</p>
+      <div class="btnrow" style="margin:0">
+        <a class="btn" href="modules/${mod.id}/pdf/${s[0]}" target="_blank" rel="noopener">Ansehen</a>
+        <a class="btn ghost" href="modules/${mod.id}/pdf/${s[0]}" download>Herunterladen</a>
+      </div></div>`).join("")}</div>`;
+}
+/* ---------- Fragenbank ---------- */
+let fb = null;
+function viewFragen(mod){
+  renderNav(mod,"fragen");
+  const D = window.MODULE_DATA[mod.id], st = store(mod);
+  const topics = [...new Set(D.fragenbank.map(q=>q.topic))];
+  if(!fb || fb.mod!==mod.id) fb = {mod:mod.id, topic:"alle", shuffle:false, onlyOpen:false,
+    order:D.fragenbank.map(q=>q.n), idx:0, revealed:false};
+  const ratings = st.get("ratings",{});
+  let pool = D.fragenbank.filter(q => (fb.topic==="alle"||q.topic===fb.topic) &&
+    (!fb.onlyOpen || ratings[q.n]!=="known"));
+  pool = fb.order.filter(n=>pool.some(q=>q.n===n)).map(n=>D.fragenbank.find(q=>q.n===n));
+  if(fb.idx>=pool.length) fb.idx = Math.max(0,pool.length-1);
+  const known = Object.values(ratings).filter(v=>v==="known").length;
+  const q = pool[fb.idx];
+  app.innerHTML = `<h1>${esc(mod.title)} Fragenbank</h1>
+    <p class="muted">${D.fragenbank.length} Fragen. So geht es: Schritt 1: Frage laut oder schriftlich beantworten. Schritt 2: Antwort aufdecken. Schritt 3: ehrlich bewerten.</p>
+    <div class="bar"><i style="width:${Math.round(known/D.fragenbank.length*100)}%"></i></div>
+    <p class="muted">${known} von ${D.fragenbank.length} Fragen gewusst</p>
+    <div class="controls">
+      <label>Thema <select id="fbTopic"><option value="alle">Alle Themen</option>
+      ${topics.map(t=>`<option ${fb.topic===t?"selected":""}>${esc(t)}</option>`).join("")}</select></label>
+      <label><input type="checkbox" id="fbShuffle" ${fb.shuffle?"checked":""}> Reihenfolge mischen</label>
+      <label><input type="checkbox" id="fbOpen" ${fb.onlyOpen?"checked":""}> Nur Fragen zeigen, die ich noch nicht kann</label>
+      <button class="btn ghost" id="fbReset">Alle Bewertungen löschen</button>
+    </div>
+    ${q?`<div class="card">
+      <span class="chip">Frage ${q.n}</span><span class="chip">${esc(q.topic)}</span><span class="chip">${esc(q.type)}</span>
+      ${ratings[q.n]?`<span class="chip">${ratings[q.n]==="known"?"gewusst":"nicht gewusst"}</span>`:""}
+      <p class="qtext">${esc(q.q)}</p>
+      ${fb.revealed?`<div class="answer">${q.aHtml}</div>
+        <p class="muted">Hast du die Antwort gewusst?</p>
+        <div class="btnrow"><button class="btn good" id="fbKnown">Ja, gewusst</button>
+        <button class="btn bad" id="fbUnknown">Nein, nicht gewusst</button></div>`
+      :`<div class="btnrow"><button class="btn" id="fbReveal">Antwort zeigen</button></div>`}
+      <div class="btnrow">
+        <button class="btn ghost" id="fbPrev" ${fb.idx===0?"disabled":""}>Vorherige Frage</button>
+        <span class="muted" style="align-self:center">Frage ${fb.idx+1} von ${pool.length} in dieser Auswahl</span>
+        <button class="btn ghost" id="fbNext" ${fb.idx>=pool.length-1?"disabled":""}>Nächste Frage</button>
+      </div></div>`
+    :`<div class="card"><p>Keine Fragen in dieser Auswahl. Ändere den Filter oder lösche die Bewertungen.</p></div>`}`;
+  const re = () => viewFragen(mod);
+  document.getElementById("fbTopic").onchange = e=>{fb.topic=e.target.value;fb.idx=0;fb.revealed=false;re();};
+  document.getElementById("fbShuffle").onchange = e=>{fb.shuffle=e.target.checked;
+    fb.order = fb.shuffle?shuffle(D.fragenbank.map(x=>x.n)):D.fragenbank.map(x=>x.n);
+    fb.idx=0;fb.revealed=false;re();};
+  document.getElementById("fbOpen").onchange = e=>{fb.onlyOpen=e.target.checked;fb.idx=0;fb.revealed=false;re();};
+  document.getElementById("fbReset").onclick = ()=>{st.set("ratings",{});fb.idx=0;fb.revealed=false;re();};
+  if(q){
+    const rate = v=>{const r=st.get("ratings",{});r[q.n]=v;st.set("ratings",r);
+      fb.revealed=false; if(fb.idx<pool.length-1)fb.idx++; re();};
+    const rev=document.getElementById("fbReveal"); if(rev)rev.onclick=()=>{fb.revealed=true;re();};
+    const bk=document.getElementById("fbKnown"); if(bk)bk.onclick=()=>rate("known");
+    const bu=document.getElementById("fbUnknown"); if(bu)bu.onclick=()=>rate("unknown");
+    document.getElementById("fbPrev").onclick=()=>{fb.idx--;fb.revealed=false;re();};
+    document.getElementById("fbNext").onclick=()=>{fb.idx++;fb.revealed=false;re();};
+  }
+}
+
+/* ---------- Quiz ---------- */
+let quiz = null;
+function viewQuiz(mod){
+  renderNav(mod,"quiz");
+  const D = window.MODULE_DATA[mod.id], st = store(mod);
+  if(!quiz || quiz.mod!==mod.id) quiz = {mod:mod.id, idx:0, score:0, picked:null, done:false, wrong:[]};
+  if(quiz.done){
+    const pct = Math.round(quiz.score/D.quiz.length*100);
+    app.innerHTML = `<h1>Quiz Ergebnis</h1>
+      <div class="card center"><p class="bigabbr">${quiz.score} / ${D.quiz.length}</p>
+      <p>${pct} Prozent richtig.</p>
+      <p class="muted">${pct>=95?"Sehr gut. Genau so in der Klausur.":pct>=85?"Stark. Sieh dir unten die falschen Fragen noch einmal an.":"Guter Start. Sieh dir unten die falschen Fragen an und versuche das Quiz danach erneut."}</p>
+      <div class="btnrow" style="justify-content:center"><button class="btn" id="quizAgain">Quiz nochmal machen</button>
+      <a class="btn ghost" href="#/modul/${mod.id}/fragen">Zur Fragenbank</a></div></div>
+      ${quiz.wrong.length?`<h2>Diese Fragen waren falsch</h2>`+quiz.wrong.map(n=>{
+        const q=D.quiz.find(x=>x.n===n);
+        return `<div class="card"><span class="chip">Frage ${q.n}</span><span class="chip">${esc(q.topic)}</span>
+        <p class="qtext">${esc(q.q)}</p><p>Richtige Antwort: <strong>${esc(q.options[q.correct])}</strong></p>
+        <p class="muted">${esc(q.feedback)}</p></div>`;}).join("")
+      :`<p>Keine Fehler. Alle Antworten waren richtig.</p>`}`;
+    document.getElementById("quizAgain").onclick=()=>{quiz=null;viewQuiz(mod);};
+    return;
+  }
+  const q = D.quiz[quiz.idx];
+  app.innerHTML = `<h1>${esc(mod.title)} Quiz</h1>
+    <p class="muted">${D.quiz.length} Fragen. Jede Frage gibt 1 Punkt. Nach jeder Antwort siehst du sofort, ob sie richtig war.</p>
+    <div class="bar"><i style="width:${Math.round(quiz.idx/D.quiz.length*100)}%"></i></div>
+    <p class="muted">Frage ${quiz.idx+1} von ${D.quiz.length}. Punkte bisher: ${quiz.score}</p>
+    <div class="card"><span class="chip">${esc(q.topic)}</span>
+      <p class="qtext">${esc(q.q)}</p>
+      ${q.options.map((o,i)=>{let cls="opt";
+        if(quiz.picked!==null){ if(i===q.correct)cls+=" correct"; else if(i===quiz.picked)cls+=" wrong"; }
+        return `<button class="${cls}" data-i="${i}" ${quiz.picked!==null?"disabled":""}>${"ABCD"[i]}. ${esc(o)}</button>`;}).join("")}
+      ${quiz.picked!==null?`<div class="answer"><strong>${quiz.picked===q.correct?"Richtig.":"Nicht richtig."}</strong> ${esc(q.feedback)}</div>
+      <div class="btnrow"><button class="btn" id="quizNext">${quiz.idx===D.quiz.length-1?"Ergebnis zeigen":"Nächste Frage"}</button></div>`:""}
+    </div>`;
+  app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    quiz.picked=Number(b.dataset.i);
+    if(quiz.picked===q.correct)quiz.score++; else quiz.wrong.push(q.n);
+    viewQuiz(mod);});
+  const nx=document.getElementById("quizNext");
+  if(nx)nx.onclick=()=>{quiz.picked=null;
+    if(quiz.idx===D.quiz.length-1){quiz.done=true;
+      const best=st.get("quizBest",null);
+      if(best===null||quiz.score>best)st.set("quizBest",quiz.score);
+    } else quiz.idx++;
+    viewQuiz(mod);};
+}
+
+/* ---------- Abkürzungen ---------- */
+let drill = null;
+function viewAbbr(mod){
+  renderNav(mod,"abbr");
+  const D = window.MODULE_DATA[mod.id], st = store(mod);
+  if(!drill || drill.mod!==mod.id) drill = {mod:mod.id, mode:"cards", group:"alle",
+    order:shuffle(D.abbrev.map((_,i)=>i)), idx:0, revealed:false, score:0, answered:0,
+    seconds:300, running:false, finished:false, wrong:[]};
+  const item = D.abbrev[drill.order[drill.idx]];
+  const groups = [...new Set(D.abbrev.map(a=>a.group))];
+  let body = "";
+  if(drill.finished){
+    body = `<div class="card center"><p class="bigabbr">${drill.score} / ${drill.answered}</p>
+      <p>So viele Abkürzungen hast du richtig abgerufen.</p>
+      ${drill.wrong.length?`<p class="muted">Diese Abkürzungen waren falsch: ${drill.wrong.map(esc).join(", ")}. Übe diese morgen zuerst.</p>`
+      :`<p>Keine Fehler. Alle Abkürzungen waren richtig.</p>`}
+      <div class="btnrow" style="justify-content:center"><button class="btn" id="drillAgain">Neue Runde starten</button></div></div>`;
+  } else if(item){
+    body = `<div class="card center">
+      <span class="chip">${esc(item.group)}</span><span class="chip">Karte ${drill.idx+1} von ${drill.order.length}</span>
+      <span class="chip">richtig: ${drill.score}</span>
+      ${drill.mode==="timed"?`<div class="timer ${drill.seconds<=30?"low":""}" id="drillTimer">${fmtTime(drill.seconds)}</div>`:""}
+      <p class="bigabbr">${esc(item.abbr)}</p>
+      <p class="muted">Sage laut: die Langform und einen Satz zur Bedeutung. Prüfe erst danach.</p>
+      ${drill.revealed?`<div class="answer" style="text-align:left"><p style="margin-top:0">${esc(item.meaning)}</p>
+        <p class="muted" style="margin-bottom:0">Eselsbrücke: ${esc(item.mnemonic)}</p></div>
+        <p class="muted">Hast du die Abkürzung gewusst?</p>
+        <div class="btnrow" style="justify-content:center">
+        <button class="btn good" id="drillKnown">Ja, gewusst</button>
+        <button class="btn bad" id="drillUnknown">Nein, nicht gewusst</button></div>`
+      :`<div class="btnrow" style="justify-content:center"><button class="btn" id="drillReveal">Auflösung zeigen</button></div>`}
+    </div>`;
+  }
+  app.innerHTML = `<h1>${esc(mod.title)} Abkürzungen</h1>
+    <p class="muted">${D.abbrev.length} Abkürzungen. Lies die Lösung nicht zuerst. Rufe die Langform aus dem Kopf ab. Die Eselsbrücke hilft dir dabei.</p>
+    <div class="controls">
+      <label>Modus <select id="drillMode">
+        <option value="cards" ${drill.mode==="cards"?"selected":""}>Karteikarten ohne Zeit</option>
+        <option value="timed" ${drill.mode==="timed"?"selected":""}>Drill auf Zeit, 5 Minuten</option></select></label>
+      <label>Gruppe <select id="drillGroup"><option value="alle">Alle Gruppen</option>
+        ${groups.map(g=>`<option ${drill.group===g?"selected":""}>${esc(g)}</option>`).join("")}</select></label>
+      <button class="btn ghost" id="drillRestart">Neu mischen und starten</button>
+    </div>
+    ${body}
+    <h2>Alle Abkürzungen zum Nachschlagen</h2>
+    <div class="card"><table class="plain">
+      <tr><th>Abkürzung</th><th>Langform und Bedeutung</th><th>Eselsbrücke</th></tr>
+      ${D.abbrev.map(a=>`<tr><td><strong>${esc(a.abbr)}</strong></td><td>${esc(a.meaning)}</td><td class="muted">${esc(a.mnemonic)}</td></tr>`).join("")}
+    </table></div>`;
+  function finishDrill(){
+    clearTimers(); drill.finished=true; drill.running=false;
+    if(drill.mode==="timed"&&drill.answered>=30){
+      const best=st.get("drillBest",null);
+      if(best===null||drill.score>best)st.set("drillBest",drill.score);
+    }
+    viewAbbr(mod);
+  }
+  const restart = ()=>{
+    const mode=document.getElementById("drillMode").value;
+    const group=document.getElementById("drillGroup").value;
+    const idxs=D.abbrev.map((a,i)=>i).filter(i=>group==="alle"||D.abbrev[i].group===group);
+    drill={mod:mod.id,mode,group,order:shuffle(idxs),idx:0,revealed:false,score:0,answered:0,
+      seconds:300,running:mode==="timed",finished:false,wrong:[]};
+    clearTimers();
+    if(drill.running) timers.push(setInterval(()=>{
+      drill.seconds--;
+      const el=document.getElementById("drillTimer");
+      if(el){el.textContent=fmtTime(drill.seconds);el.classList.toggle("low",drill.seconds<=30);}
+      if(drill.seconds<=0)finishDrill();
+    },1000));
+    viewAbbr(mod);
+  };
+  document.getElementById("drillRestart").onclick=restart;
+  document.getElementById("drillMode").onchange=restart;
+  document.getElementById("drillGroup").onchange=restart;
+  const again=document.getElementById("drillAgain"); if(again)again.onclick=restart;
+  if(item&&!drill.finished){
+    const rev=document.getElementById("drillReveal"); if(rev)rev.onclick=()=>{drill.revealed=true;viewAbbr(mod);};
+    const next=ok=>{drill.answered++; if(ok)drill.score++; else drill.wrong.push(item.abbr);
+      drill.revealed=false;
+      if(drill.idx>=drill.order.length-1)finishDrill(); else{drill.idx++;viewAbbr(mod);}};
+    const bk=document.getElementById("drillKnown"); if(bk)bk.onclick=()=>next(true);
+    const bu=document.getElementById("drillUnknown"); if(bu)bu.onclick=()=>next(false);
+  }
+}
+
+/* ---------- Lückentext ---------- */
+let clozeState = null;
+function norm(s){return s.toLowerCase().replace(/ß/g,"ss").normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+  .replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();}
+function gapOk(input,solution){
+  const a=norm(input); if(!a)return false;
+  return solution.split(/ beziehungsweise | oder | \/ /).map(norm)
+    .some(v=>v===a||v.startsWith(a+" ")||a.startsWith(v));
+}
+function viewCloze(mod){
+  renderNav(mod,"luecken");
+  const D = window.MODULE_DATA[mod.id];
+  if(!clozeState||clozeState.mod!==mod.id) clozeState={mod:mod.id,values:{},checked:{},showSol:{}};
+  const totalGaps = D.cloze.reduce((n,c)=>n+c.gaps.length,0);
+  const sections=[...new Set(D.cloze.map(c=>c.section))];
+  let html=`<h1>${esc(mod.title)} Lückentext</h1>
+    <p class="muted">${totalGaps} Lücken. So geht es: Schritt 1: Fülle jede Lücke aus dem Kopf aus. Schritt 2: Sprich den ganzen Satz laut aus. Schritt 3: Prüfe deine Antworten. Die Schreibweise darf abweichen. Der Begriff muss stimmen.</p>
+    <div class="btnrow"><button class="btn" id="clozeCheckAll">Alle Lücken prüfen</button>
+    <button class="btn ghost" id="clozeReset">Alles zurücksetzen</button>
+    <span class="muted" id="clozeScore" style="align-self:center"></span></div>`;
+  sections.forEach(sec=>{
+    html+=`<h2>${esc(sec)}</h2><div class="card">`;
+    D.cloze.forEach((c,ci)=>{
+      if(c.section!==sec)return;
+      let parts=c.text.split("____"), rendered=esc(parts[0]);
+      c.gaps.forEach((g,k)=>{
+        const id=ci+"_"+k, state=clozeState.checked[id];
+        rendered+=`<input type="text" data-gap="${id}" value="${esc(clozeState.values[id]||"")}"
+          class="${state===true?"ok":state===false?"no":""}" autocomplete="off">`;
+        if(clozeState.showSol[id])rendered+=` <span class="sol">${esc(g)}</span>`;
+        rendered+=esc(parts[k+1]||"");
+      });
+      html+=`<div class="clozeitem">${rendered}
+        <button class="btn ghost" data-sol="${ci}" style="padding:4px 12px;font-size:.85rem">Lösung zeigen</button></div>`;
+    });
+    html+=`</div>`;
+  });
+  app.innerHTML=html;
+  const vals=Object.values(clozeState.checked);
+  document.getElementById("clozeScore").textContent = vals.length
+    ? vals.filter(v=>v===true).length+" von "+vals.length+" geprüften Lücken richtig. Insgesamt gibt es "+totalGaps+" Lücken." : "";
+  app.querySelectorAll("input[data-gap]").forEach(inp=>{
+    inp.oninput=()=>{clozeState.values[inp.dataset.gap]=inp.value;};
+    inp.onblur=()=>{const [ci,k]=inp.dataset.gap.split("_").map(Number);
+      if(inp.value.trim()){clozeState.checked[inp.dataset.gap]=gapOk(inp.value,D.cloze[ci].gaps[k]);viewCloze(mod);}};
+  });
+  app.querySelectorAll("button[data-sol]").forEach(b=>b.onclick=()=>{
+    const ci=Number(b.dataset.sol);
+    D.cloze[ci].gaps.forEach((g,k)=>clozeState.showSol[ci+"_"+k]=true);
+    viewCloze(mod);});
+  document.getElementById("clozeCheckAll").onclick=()=>{
+    D.cloze.forEach((c,ci)=>c.gaps.forEach((g,k)=>{
+      const id=ci+"_"+k; clozeState.checked[id]=gapOk(clozeState.values[id]||"",g);}));
+    viewCloze(mod);};
+  document.getElementById("clozeReset").onclick=()=>{clozeState=null;viewCloze(mod);};
+}
+
+/* ---------- Probeklausuren ---------- */
+let probe = null;
+function viewProbe(mod){
+  renderNav(mod,"probe");
+  const D = window.MODULE_DATA[mod.id];
+  if(!probe||probe.mod!==mod.id) probe={mod:mod.id,n:1,minutes:60,seconds:null,running:false,revealed:{}};
+  const p=D.probes.find(x=>x.n===probe.n);
+  const focus={1:"Zuordnung, Definitionen und Schaubild erklären",2:"SLA und KPI Rechenfall",3:"ITSM Prozessfall"};
+  app.innerHTML=`<h1>${esc(mod.title)} Probeklausuren</h1>
+    <p class="muted">Jede Probeklausur hat 40 Punkte. Der Inhalt ist für 45 bis 60 Minuten ausgelegt. So geht es: Schritt 1: Schreibe alle Aufgaben ohne Musterlösung. Schritt 2: Stoppe die Zeit. Schritt 3: Decke die Musterlösung Aufgabe für Aufgabe auf. Schritt 4: Zähle deine Punkte ehrlich.</p>
+    <div class="controls">
+      <label>Klausur <select id="probeSel">
+        ${D.probes.map(x=>`<option value="${x.n}" ${probe.n===x.n?"selected":""}>Probeklausur ${x.n}: ${focus[x.n]||""}</option>`).join("")}</select></label>
+      <label>Zeit <select id="probeMin">
+        <option value="45" ${probe.minutes===45?"selected":""}>45 Minuten</option>
+        <option value="60" ${probe.minutes===60?"selected":""}>60 Minuten</option></select></label>
+      <button class="btn" id="probeStart">${probe.running?"Timer läuft":"Timer starten"}</button>
+      <button class="btn ghost" id="probeStop">Timer zurücksetzen</button>
+      <span class="timer ${probe.seconds!==null&&probe.seconds<=300?"low":""}" id="probeTimer">${probe.seconds===null?fmtTime(probe.minutes*60):fmtTime(probe.seconds)}</span>
+    </div>
+    ${p.aufgaben.map((a,i)=>`<div class="card"><h3 style="margin-top:0">${esc(a.title)}</h3>
+      <div class="taskbody">${a.taskHtml}</div>
+      ${probe.revealed[probe.n+"_"+i]
+        ?`<div class="answer"><h4 style="margin-top:0">Musterlösung</h4>${a.solutionHtml}</div>`
+        :`<div class="btnrow"><button class="btn ghost" data-reveal="${i}">Musterlösung zeigen</button></div>`}
+    </div>`).join("")}`;
+  document.getElementById("probeSel").onchange=e=>{probe.n=Number(e.target.value);viewProbe(mod);};
+  document.getElementById("probeMin").onchange=e=>{probe.minutes=Number(e.target.value);
+    if(!probe.running)probe.seconds=null; viewProbe(mod);};
+  document.getElementById("probeStart").onclick=()=>{
+    if(probe.running)return;
+    if(probe.seconds===null||probe.seconds<=0)probe.seconds=probe.minutes*60;
+    probe.running=true; clearTimers();
+    timers.push(setInterval(()=>{probe.seconds--;
+      const el=document.getElementById("probeTimer");
+      if(el){el.textContent=fmtTime(probe.seconds);el.classList.toggle("low",probe.seconds<=300);}
+      if(probe.seconds<=0){clearTimers();probe.running=false;viewProbe(mod);}
+    },1000));
+    viewProbe(mod);};
+  document.getElementById("probeStop").onclick=()=>{clearTimers();probe.running=false;probe.seconds=null;viewProbe(mod);};
+  app.querySelectorAll("button[data-reveal]").forEach(b=>b.onclick=()=>{
+    probe.revealed[probe.n+"_"+b.dataset.reveal]=true;viewProbe(mod);});
+}
+
+/* ---------- Mein Zeitplan ---------- */
+const WD_NAMES=["Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag","Sonntag"];
+const WD_SHORT=["Mo","Di","Mi","Do","Fr","Sa","So"];
+function isoDate(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function parseISO(s){const p=String(s||"").split("-").map(Number);return p.length===3&&p.every(Boolean)?new Date(p[0],p[1]-1,p[2]):null;}
+function wdIndex(d){return (d.getDay()+6)%7;} /* 0=Montag */
+function fmtDateDE(d){return WD_NAMES[wdIndex(d)]+", "+d.getDate()+"."+(d.getMonth()+1)+"."+d.getFullYear();}
+
+/* Lernmenge eines Moduls als kleine Einheiten.
+   prio: Auswahlreihenfolge bei wenig Zeit. phase: Reihenfolge im Plan. */
+function planUnits(mod){
+  const d=window.MODULE_DATA[mod.id]||{};
+  const units=[];
+  const add=(kind,label,minutes,prio,phase,cat)=>units.push({kind,label,minutes:Math.max(1,Math.round(minutes)),prio,phase,cat});
+  const chunks=(total,size)=>{const out=[];for(let a=1;a<=total;a+=size)out.push([a,Math.min(total,a+size-1)]);return out;};
+  /* Fragenbank: 2 Minuten pro Frage */
+  chunks((d.fragenbank||[]).length,5).forEach(([a,b])=>
+    add("fragen","Fragenbank Fragen "+a+" bis "+b+" beantworten",(b-a+1)*2,1,2,"Fragenbank"));
+  /* Quiz: 1 Minute pro Frage */
+  chunks((d.quiz||[]).length,3).forEach(([a,b])=>
+    add("quiz","Quiz Fragen "+a+" bis "+b+" machen",b-a+1,2,5,"Quiz"));
+  /* Abkürzungen: 1 Minute pro Karte */
+  chunks((d.abbrev||[]).length,5).forEach(([a,b])=>
+    add("abbr","Abkürzungen "+a+" bis "+b+" abrufen",b-a+1,3,3,"Abkürzungen"));
+  /* Probeklausuren: 60 Minuten, in 4 Aufgaben geteilt */
+  (d.probes||[]).forEach((p,i)=>{
+    const n=(p.aufgaben||[]).length||4;
+    for(let a=1;a<=n;a++)
+      add("probe","Probeklausur "+(p.n||i+1)+" Aufgabe "+a+" schreiben",60/n,i===0?4:7,8+i,"Probeklausur "+(p.n||i+1));
+  });
+  /* Arbeitsblätter lesen: 1,2 Minuten pro Seite, Lernplan Blatt auslassen */
+  (mod.sheets||[]).filter(s=>!/lernplan/i.test(s[1])).forEach(s=>{
+    const pages=s[2]||10, total=Math.max(10,Math.round(pages*1.2)), parts=Math.ceil(total/15);
+    for(let i=0;i<parts;i++){
+      const pa=Math.floor(pages*i/parts)+1, pb=Math.floor(pages*(i+1)/parts);
+      add("lesen","Arbeitsblatt "+s[1]+" lesen, Seite "+pa+" bis "+pb,total/parts,5,1,"Arbeitsblätter lesen");
+    }
+  });
+  /* Lückentext: 0,75 Minuten pro Lücke */
+  const gaps=(d.cloze||[]).reduce((n,c)=>n+(c.gaps||[]).length,0);
+  chunks(gaps,6).forEach(([a,b])=>
+    add("luecken","Lückentext Lücken "+a+" bis "+b+" ausfüllen",(b-a+1)*0.75,6,4,"Lückentext"));
+  return units;
+}
+function repeatUnits(mod,round){
+  const d=window.MODULE_DATA[mod.id]||{}; const units=[];
+  const add=(kind,label,minutes,phase,cat)=>units.push({kind,label,minutes,prio:9,phase,cat});
+  if((d.fragenbank||[]).length)
+    for(let i=0;i<3;i++)add("fragen","Fragenbank: Fragen wiederholen, die du nicht gewusst hast (Runde "+round+", Block "+(i+1)+" von 3)",15,11,"Wiederholung Fragenbank");
+  if((d.quiz||[]).length)add("quiz","Quiz komplett wiederholen (Runde "+round+")",(d.quiz||[]).length,11,"Wiederholung Quiz");
+  if((d.abbrev||[]).length)add("abbr","Abkürzungsdrill auf Zeit (Runde "+round+")",10,11,"Wiederholung Abkürzungen");
+  if((d.cloze||[]).length)add("luecken","Lückentext: falsche Lücken wiederholen (Runde "+round+")",15,11,"Wiederholung Lückentext");
+  return units;
+}
+function buildPlan(mod,input){
+  const start=parseISO(input.start), goal=parseISO(input.goal);
+  if(!start||!goal)return{error:"Bitte wähle ein Startdatum und ein Zieldatum aus."};
+  if(goal<start)return{error:"Das Zieldatum liegt vor dem Startdatum. Bitte korrigiere die Daten."};
+  const dayMinutes=input.dayMinutes||{};
+  if(!WD_NAMES.some((_,i)=>Number(dayMinutes[i])>0))
+    return{error:"Bitte wähle mindestens einen Wochentag aus und trage Minuten ein."};
+  /* Lerntage: Start bis Tag vor dem Ziel. Ist das Ziel der Starttag, gilt dieser Tag. */
+  const lastStudy=goal>start?new Date(goal.getFullYear(),goal.getMonth(),goal.getDate()-1):new Date(start);
+  const days=[];
+  for(let d=new Date(start);d<=lastStudy;d.setDate(d.getDate()+1)){
+    const mins=Number(dayMinutes[wdIndex(d)])||0;
+    if(mins>0)days.push({date:isoDate(d),weekday:WD_NAMES[wdIndex(d)],minutes:mins,tasks:[]});
+  }
+  if(!days.length)
+    return{error:"In diesem Zeitraum liegt kein ausgewählter Wochentag. Bitte wähle mehr Tage aus oder verschiebe die Daten."};
+  const capacity=days.reduce((n,x)=>n+x.minutes,0);
+  const reserveCount=days.length>=6?2:days.length>=3?1:0;
+  const mainDays=days.slice(0,days.length-reserveCount), reserveDays=days.slice(days.length-reserveCount);
+  /* Auswahl nach Priorität, bis die Zeit voll ist */
+  const all=planUnits(mod);
+  const byPrio=all.slice().sort((a,b)=>a.prio-b.prio||a.phase-b.phase);
+  let used=0; const selected=[], dropped=[];
+  byPrio.forEach(u=>{
+    if(used+u.minutes<=capacity){selected.push(u);used+=u.minutes;}
+    else dropped.push(u);
+  });
+  /* Viel Zeit übrig: Wiederholungsrunden ergänzen */
+  let round=2;
+  while(capacity-used>=30&&round<=5){
+    const reps=repeatUnits(mod,round); let added=false;
+    reps.forEach(u=>{if(used+u.minutes<=capacity){selected.push(u);used+=u.minutes;added=true;}});
+    if(!added)break;
+    round++;
+  }
+  /* Verteilung: Probeklausuren und Wiederholungen ans Ende, Rest in Lernreihenfolge */
+  const endUnits=selected.filter(u=>u.kind==="probe"||u.phase>=11)
+    .sort((a,b)=>a.phase-b.phase);
+  const mainUnits=selected.filter(u=>!(u.kind==="probe"||u.phase>=11));
+  const kindOffset={lesen:-0.25,fragen:0,abbr:0.05,luecken:0.1,quiz:0.35};
+  const kindCount={},kindSeen={};
+  mainUnits.forEach(u=>kindCount[u.kind]=(kindCount[u.kind]||0)+1);
+  mainUnits.forEach(u=>{kindSeen[u.kind]=(kindSeen[u.kind]||0)+1;
+    u.score=(kindSeen[u.kind]-0.5)/kindCount[u.kind]+(kindOffset[u.kind]||0);});
+  mainUnits.sort((a,b)=>a.score-b.score);
+  const fill=(dayList,unitList)=>{
+    const rest=[];
+    if(!dayList.length)return unitList.slice();
+    const totalUnits=unitList.reduce((n,u)=>n+u.minutes,0);
+    const cap=Math.ceil(totalUnits/dayList.length);
+    const lefts=dayList.map(day=>Math.min(day.minutes,Math.max(cap,15))
+      -day.tasks.reduce((n,t)=>n+t.minutes,0));
+    unitList.forEach(u=>{
+      let di=lefts.findIndex(left=>left>=u.minutes);
+      if(di<0)di=dayList.findIndex((day,i)=>!day.tasks.length&&day.minutes>=u.minutes);
+      if(di<0){rest.push(u);return;}
+      dayList[di].tasks.push({label:u.label,minutes:u.minutes,kind:u.kind});
+      lefts[di]-=u.minutes;
+    });
+    return rest;
+  };
+  let rest=fill(mainDays,mainUnits);
+  /* Was in die Haupttage nicht passt, kommt vor die Endaufgaben in die Reservetage */
+  rest=fill(reserveDays,rest.concat(endUnits));
+  /* Falls Reservetage zu klein sind: Rest rückwärts in freie Haupttage */
+  if(rest.length){
+    const back=mainDays.slice().reverse();
+    back.forEach(day=>{
+      let free=day.minutes-day.tasks.reduce((n,t)=>n+t.minutes,0);
+      rest=rest.filter(u=>{
+        if(u.minutes<=free){day.tasks.push({label:u.label,minutes:u.minutes,kind:u.kind});free-=u.minutes;return false;}
+        return true;
+      });
+    });
+  }
+  rest.forEach(u=>dropped.push(u));
+  /* Freie Minuten noch mit weggefallenen Aufgaben füllen, Wichtigstes zuerst */
+  dropped.sort((a,b)=>a.prio-b.prio);
+  for(let i=0;i<dropped.length;i++){
+    const u=dropped[i];
+    const day=days.find(x=>x.minutes-x.tasks.reduce((n,t)=>n+t.minutes,0)>=u.minutes);
+    if(day){day.tasks.push({label:u.label,minutes:u.minutes,kind:u.kind});dropped.splice(i,1);i--;}
+  }
+  /* Gleiche Aufgabenart am selben Tag zusammenfassen, wo die Beschriftung es erlaubt */
+  days.forEach(day=>{
+    day.total=day.tasks.reduce((n,t)=>n+t.minutes,0);
+    day.tasks.forEach((t,i)=>t.id=day.date+"_"+i);
+  });
+  const droppedCats=[...new Set(dropped.map(u=>u.cat))];
+  const droppedMinutes=dropped.reduce((n,u)=>n+u.minutes,0);
+  return{days,capacity,used:days.reduce((n,x)=>n+x.total,0),
+    needed:all.reduce((n,u)=>n+u.minutes,0),
+    droppedCats,droppedMinutes,reserveCount,
+    repeats:round>2,plenty:capacity>0&&used<capacity*0.6};
+}
+function viewZeitplan(mod){
+  renderNav(mod,"zeitplan");
+  const d=window.MODULE_DATA[mod.id]||{};
+  const st=store(mod);
+  const hasData=(d.fragenbank||[]).length||(d.quiz||[]).length||(mod.sheets||[]).length;
+  if(!hasData){
+    app.innerHTML=`<h1>${esc(mod.title)}: Mein Zeitplan</h1>
+      <div class="card"><p>Für dieses Fach gibt es noch keine Inhalte. Deshalb kann die Seite noch keinen Zeitplan erstellen. Sobald Fragen und Arbeitsblätter da sind, funktioniert der Zeitplan hier automatisch.</p></div>`;
+    return;
+  }
+  const saved=st.get("zeitplan",null);
+  const today=isoDate(new Date());
+  const inp=saved&&saved.input?saved.input:
+    {start:today,goal:mod.examDate||today,dayMinutes:{0:60,1:60,2:60,3:60,4:60,5:60,6:60}};
+  const plan=saved&&saved.plan?saved.plan:null;
+  const done=saved&&saved.done?saved.done:{};
+  const allTasks=plan?plan.days.flatMap(x=>x.tasks):[];
+  const doneCount=allTasks.filter(t=>done[t.id]).length;
+  app.innerHTML=`<h1>${esc(mod.title)}: Mein Zeitplan</h1>
+    <p class="muted">Hier erstellst du deinen eigenen Lernplan. Die Seite verteilt den Stoff auf deine freie Zeit. Du entscheidest, wann du anfängst, wann du Zeit hast und wann dein Ziel ist.</p>
+    <div class="card">
+      <h3 style="margin-top:0">Schritt 1: Wann fängst du an?</h3>
+      <label>Startdatum <input type="date" id="zpStart" value="${esc(inp.start)}"></label>
+      <h3>Schritt 2: Wann ist dein Ziel?</h3>
+      <p class="muted">Das Ziel ist zum Beispiel der Tag der Klausur. Am Zieldatum selbst plant die Seite keine neue Lernzeit ein.</p>
+      <label>Zieldatum <input type="date" id="zpGoal" value="${esc(inp.goal)}"></label>
+      <h3>Schritt 3: An welchen Tagen hast du Zeit?</h3>
+      <p class="muted">Wähle jeden Wochentag aus, an dem du lernen kannst. Trage bei jedem ausgewählten Tag ein, wie viele Minuten du Zeit hast.</p>
+      <div class="controls" style="align-items:flex-start">
+      ${WD_NAMES.map((name,i)=>{const m=Number((inp.dayMinutes||{})[i])||0;return `
+        <label style="display:block;min-width:118px">
+          <input type="checkbox" id="zpDay${i}" ${m>0?"checked":""}> ${name}<br>
+          <input type="number" id="zpMin${i}" min="5" step="5" value="${m>0?m:60}" style="width:84px" ${m>0?"":"disabled"}> Minuten
+        </label>`;}).join("")}
+      </div>
+      <div class="btnrow"><button class="btn" id="zpCreate">Zeitplan erstellen</button>
+      ${plan?`<button class="btn ghost" id="zpReset">Zeitplan löschen</button>`:""}</div>
+      <p class="muted" id="zpError" style="color:var(--bad)"></p>
+    </div>
+    ${plan?`
+    <h2>Dein Plan</h2>
+    <div class="card">
+      <p style="margin-top:0">Du hast insgesamt <strong>${plan.capacity} Minuten</strong> Lernzeit. Der Plan nutzt davon <strong>${plan.used} Minuten</strong>.</p>
+      ${plan.droppedCats.length?`<p><strong>Die Zeit reicht nicht für alles.</strong> Deshalb steht das Wichtigste zuerst im Plan: Fragenbank, Quiz, Abkürzungen und Probeklausur 1. Diese Teile fallen ganz oder teilweise weg: ${plan.droppedCats.map(esc).join(", ")}.</p>`
+        :`<p>Die Zeit reicht für den kompletten Stoff.${plan.repeats?" Weil noch Zeit übrig war, stehen zusätzlich Wiederholungen im Plan.":""}${plan.plenty?" Du hast deutlich mehr Zeit, als der Stoff braucht. Deshalb sind deine Lerntage kürzer als deine freie Zeit.":""}</p>`}
+      ${plan.reserveCount?`<p class="muted">Die letzten ${plan.reserveCount===1?"einen Tag":"zwei Tage"} vor dem Ziel sind für Probeklausuren und Wiederholungen reserviert.</p>`:""}
+      <div class="bar"><i style="width:${allTasks.length?Math.round(doneCount/allTasks.length*100):0}%"></i></div>
+      <p class="muted" style="margin-bottom:0">${doneCount} von ${allTasks.length} Aufgaben erledigt. Hake jede Aufgabe ab, wenn du sie fertig hast.</p>
+    </div>
+    ${plan.days.map(day=>`
+      <div class="card">
+        <h3 style="margin-top:0">${esc(fmtDateDE(parseISO(day.date)))} <span class="chip">${day.total} von ${day.minutes} Minuten</span></h3>
+        ${day.tasks.length?day.tasks.map(t=>`
+          <label style="display:block;margin:.45em 0;color:var(--text)">
+            <input type="checkbox" data-task="${esc(t.id)}" ${done[t.id]?"checked":""}>
+            ${done[t.id]?`<s>${esc(t.label)}</s>`:esc(t.label)}
+            <span class="muted">(${t.minutes} Minuten)</span>
+          </label>`).join("")
+        :`<p class="muted" style="margin-bottom:0">An diesem Tag steht nichts im Plan. Nutze den Tag als Pause oder für Wiederholungen.</p>`}
+      </div>`).join("")}
+    `:`<p class="muted">Noch kein Zeitplan erstellt. Fülle die drei Schritte aus und klicke dann auf „Zeitplan erstellen“.</p>`}`;
+  WD_NAMES.forEach((_,i)=>{
+    document.getElementById("zpDay"+i).onchange=e=>{
+      document.getElementById("zpMin"+i).disabled=!e.target.checked;};
+  });
+  document.getElementById("zpCreate").onclick=()=>{
+    const input={start:document.getElementById("zpStart").value,
+      goal:document.getElementById("zpGoal").value,dayMinutes:{}};
+    WD_NAMES.forEach((_,i)=>{
+      input.dayMinutes[i]=document.getElementById("zpDay"+i).checked
+        ?Math.max(0,Number(document.getElementById("zpMin"+i).value)||0):0;});
+    const result=buildPlan(mod,input);
+    if(result.error){document.getElementById("zpError").textContent=result.error;return;}
+    st.set("zeitplan",{input,plan:result,done:{}});
+    viewZeitplan(mod);
+  };
+  const reset=document.getElementById("zpReset");
+  if(reset)reset.onclick=()=>{st.set("zeitplan",null);viewZeitplan(mod);};
+  app.querySelectorAll("input[data-task]").forEach(cb=>cb.onchange=()=>{
+    const cur=st.get("zeitplan",null); if(!cur)return;
+    cur.done=cur.done||{}; cur.done[cb.dataset.task]=cb.checked;
+    st.set("zeitplan",cur); viewZeitplan(mod);
+  });
+}
+
+/* ---------- Router ---------- */
+const SECTION_VIEWS={zeitplan:viewZeitplan,blaetter:viewSheets,fragen:viewFragen,quiz:viewQuiz,
+  abbr:viewAbbr,luecken:viewCloze,probe:viewProbe};
+function route(){
+  clearTimers();
+  if(drill)drill.running=false;
+  if(probe)probe.running=false;
+  const parts=(location.hash||"#/").replace(/^#\/?/,"").split("/").filter(Boolean);
+  if(parts[0]==="modul"&&parts[1]){
+    const mod=window.MODULES.find(m=>m.id===parts[1]);
+    if(mod&&mod.status==="aktiv"){
+      const section=parts[2];
+      if(section&&SECTION_VIEWS[section]&&sectionsFor(mod).some(s=>s[0]===section))
+        SECTION_VIEWS[section](mod);
+      else viewModule(mod);
+      window.scrollTo(0,0); return;
+    }
+  }
+  viewHub(); window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",route);
+route();
+
+</script>
+</body>
+</html>
