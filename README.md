@@ -54,3 +54,4 @@ Das Skript prüft die Zählungen: 90 Fragenbank Fragen, 36 Quizfragen, 43 Abkür
 4. GitHub Pages auf den Branch main und den Root Ordner einstellen.
 5. Wichtig: Alles im Repo ist öffentlich sichtbar. Auch alle Fragen, Lösungen und Musterlösungen.
 6. Erst nach Farids Freigabe der Vorschau pushen.
+Live: https://itachisenpaisama.github.io/lernseite/
