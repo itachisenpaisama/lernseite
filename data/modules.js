@@ -39,9 +39,11 @@ window.MODULES = [
       ["LF6-04-Abkuerzungen.pdf", "04 Abkürzungen", 14, "43 Abkürzungen mit Eselsbrücken. Erst abrufen, dann Lösungen prüfen. Dazu ein Schnelldrill auf Zeit."],
       ["LF6-05-Korrektur-Unterrichtsunterlagen.pdf", "05 Korrektur Unterrichtsunterlagen", 21, "Das echte Schaubild in drei Bändern, Schritt für Schritt erklärt. Dazu Methoden und Monitoring aus dem Unterricht."],
       ["LF6-06-Ergaenzung-meineabs.pdf", "06 Ergänzung meineabs", 60, "Lücken aus Kapitel 9 bis 11 und der KPI Fall mit Rechnung. Dazu 22 Zusatzfragen."],
-      ["LF6-07-Fragenbank.pdf", "07 Fragenbank", 38, "90 Active Recall Fragen. Die Antworten stehen getrennt in Teil 2. Die Fragenbank gibt es hier auch interaktiv."],
+      ["LF6-07-Fragenbank.pdf", "07 Fragenbank", 38, "90 Fragen als Blatt. Die Antworten stehen getrennt in Teil 2. Hier interaktiv übst du 100 Fragen, mit 10 neuen Fragen aus der Altklausur Auswertung."],
       ["LF6-08-Quiz-Fragen.pdf", "08 Quiz Fragen", 14, "Die 36 Quizfragen als Blatt. Interaktiv übst du sie im Quiz Bereich."],
-      ["LF6-09-Probeklausuren.pdf", "09 Probeklausuren", 35, "3 Klausuren mit je 40 Punkten. Die Musterlösungen stehen getrennt am Ende. Interaktiv mit Timer im Probeklausuren Bereich."]
+      ["LF6-09-Probeklausuren.pdf", "09 Probeklausuren", 35, "3 Klausuren mit je 40 Punkten. Die Musterlösungen stehen getrennt am Ende. Interaktiv mit Timer im Probeklausuren Bereich."],
+      ["LF6-10-Altklausur-Muzenhardt-Original.pdf", "10 Altklausur Muzenhardt Original", 3, "Die echte Lernkontrolle vom 11. Dezember 2024 mit 40 Punkten. Schaue dir zuerst die Aufgaben und die Punkteverteilung an."],
+      ["LF6-11-Altklausur-Auswertung.pdf", "11 Altklausur Auswertung mit Musterlösungen", 26, "Musterlösung zu jeder Aufgabe der Altklausur. Dazu Fehleranalyse, Checkliste für Donnerstag und 10 neue Übungsfragen mit Lösungen."]
     ]
   },
   {
