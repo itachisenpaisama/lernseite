@@ -37,7 +37,7 @@ padding:10px 18px;font-size:1rem;font-weight:600;cursor:pointer;text-decoration:
 .chip{display:inline-block;background:var(--surface2);border:1px solid var(--border);border-radius:999px;
 padding:2px 11px;font-size:.85rem;color:var(--muted);margin:0 6px 6px 0}
 select,input[type=text],input[type=date],input[type=number]{background:var(--surface2);color:var(--text);border:1px solid var(--border);
-border-radius:9px;padding:9px 12px;font-size:1rem}
+border-radius:9px;padding:9px 12px;font-size:1rem;max-width:100%}
 label{font-size:.95rem;color:var(--muted)}
 .controls{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:14px 0}
 .qtext{font-size:1.12rem;margin:.4em 0;white-space:pre-line}
@@ -65,7 +65,9 @@ table.plain th,table.plain td{border-bottom:1px solid var(--border);padding:9px 
 .stat{display:flex;gap:22px;flex-wrap:wrap} .stat div b{font-size:1.5rem;display:block}
 .steps{margin:.4em 0;padding-left:1.3em} .steps li{margin:.35em 0}
 footer{max-width:980px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font-size:.9rem}
-@media (max-width:600px){h1{font-size:1.4rem}.bigabbr{font-size:2rem}}
+@media (max-width:600px){h1{font-size:1.4rem}.bigabbr{font-size:2rem}
+.controls label{min-width:0;max-width:100%}
+.controls select{max-width:calc(100vw - 150px)}}
 </style>
 </head>
 <body>
@@ -554,9 +556,14 @@ function buildPlan(mod,input){
   const capacity=days.reduce((n,x)=>n+x.minutes,0);
   const reserveCount=days.length>=6?2:days.length>=3?1:0;
   const mainDays=days.slice(0,days.length-reserveCount), reserveDays=days.slice(days.length-reserveCount);
-  /* Auswahl nach Priorität, bis die Zeit voll ist */
+  /* Auswahl nach Priorität, bis die Zeit voll ist.
+     Probeklausur 1 wird zuerst reserviert, damit sie auch bei wenig Zeit
+     wie versprochen im Plan steht. Danach gilt die Reihenfolge:
+     Fragenbank, Quiz, Abkürzungen, dann Lesen, Lückentext, Probeklausur 2 und 3. */
   const all=planUnits(mod);
-  const byPrio=all.slice().sort((a,b)=>a.prio-b.prio||a.phase-b.phase);
+  const byPrio=all.slice().sort((a,b)=>
+    (a.cat==="Probeklausur 1"?0:1)-(b.cat==="Probeklausur 1"?0:1)
+    ||a.prio-b.prio||a.phase-b.phase);
   let used=0; const selected=[], dropped=[];
   byPrio.forEach(u=>{
     if(used+u.minutes<=capacity){selected.push(u);used+=u.minutes;}
@@ -570,8 +577,20 @@ function buildPlan(mod,input){
     if(!added)break;
     round++;
   }
-  /* Verteilung: Probeklausuren und Wiederholungen ans Ende, Rest in Lernreihenfolge */
-  const endUnits=selected.filter(u=>u.kind==="probe"||u.phase>=11)
+  /* Probeklausur 1 kommt fest auf den letzten Lerntag.
+     Ist der letzte Tag zu kurz, füllen die Aufgaben rückwärts die Tage davor. */
+  const probe1Units=selected.filter(u=>u.cat==="Probeklausur 1");
+  const probe1Rest=[];
+  probe1Units.forEach(u=>{
+    let placed=false;
+    for(let i=days.length-1;i>=0&&!placed;i--){
+      const free=days[i].minutes-days[i].tasks.reduce((n,t)=>n+t.minutes,0);
+      if(u.minutes<=free){days[i].tasks.push({label:u.label,minutes:u.minutes,kind:u.kind});placed=true;}
+    }
+    if(!placed)probe1Rest.push(u);
+  });
+  /* Verteilung: übrige Probeklausuren und Wiederholungen ans Ende, Rest in Lernreihenfolge */
+  const endUnits=selected.filter(u=>(u.kind==="probe"||u.phase>=11)&&u.cat!=="Probeklausur 1")
     .sort((a,b)=>a.phase-b.phase);
   const mainUnits=selected.filter(u=>!(u.kind==="probe"||u.phase>=11));
   const kindOffset={lesen:-0.25,fragen:0,abbr:0.05,luecken:0.1,quiz:0.35};
@@ -596,7 +615,7 @@ function buildPlan(mod,input){
     });
     return rest;
   };
-  let rest=fill(mainDays,mainUnits);
+  let rest=probe1Rest.concat(fill(mainDays,mainUnits));
   /* Was in die Haupttage nicht passt, kommt vor die Endaufgaben in die Reservetage */
   rest=fill(reserveDays,rest.concat(endUnits));
   /* Falls Reservetage zu klein sind: Rest rückwärts in freie Haupttage */
@@ -625,9 +644,12 @@ function buildPlan(mod,input){
   });
   const droppedCats=[...new Set(dropped.map(u=>u.cat))];
   const droppedMinutes=dropped.reduce((n,u)=>n+u.minutes,0);
+  const droppedDetails=droppedCats.map(cat=>({cat,
+    minutes:dropped.filter(u=>u.cat===cat).reduce((n,u)=>n+u.minutes,0),
+    labels:dropped.filter(u=>u.cat===cat).map(u=>u.label)}));
   return{days,capacity,used:days.reduce((n,x)=>n+x.total,0),
     needed:all.reduce((n,u)=>n+u.minutes,0),
-    droppedCats,droppedMinutes,reserveCount,
+    droppedCats,droppedMinutes,droppedDetails,reserveCount,
     repeats:round>2,plenty:capacity>0&&used<capacity*0.6};
 }
 function viewZeitplan(mod){
@@ -673,7 +695,10 @@ function viewZeitplan(mod){
     <h2>Dein Plan</h2>
     <div class="card">
       <p style="margin-top:0">Du hast insgesamt <strong>${plan.capacity} Minuten</strong> Lernzeit. Der Plan nutzt davon <strong>${plan.used} Minuten</strong>.</p>
-      ${plan.droppedCats.length?`<p><strong>Die Zeit reicht nicht für alles.</strong> Deshalb steht das Wichtigste zuerst im Plan: Fragenbank, Quiz, Abkürzungen und Probeklausur 1. Diese Teile fallen ganz oder teilweise weg: ${plan.droppedCats.map(esc).join(", ")}.</p>`
+      ${plan.droppedCats.length?`<p><strong>Die Zeit reicht nicht für alles.</strong> Probeklausur 1 steht fest am letzten Lerntag im Plan. Danach steht das Wichtigste zuerst im Plan: Fragenbank, Quiz und Abkürzungen.</p>
+        <p>Diese Teile fallen ganz oder teilweise weg:</p>
+        <ul class="steps">${(plan.droppedDetails||plan.droppedCats.map(cat=>({cat,minutes:0,labels:[]}))).map(x=>`<li>${esc(x.cat)}${x.minutes?`: ${x.minutes} Minuten fehlen`:""}${x.cat==="Fragenbank"&&x.labels.length?`. Nicht im Plan stehen diese Fragen: ${x.labels.map(l=>esc(l.replace("Fragenbank ","").replace(" beantworten",""))).join(", ")}`:""}.</li>`).join("")}</ul>
+        ${(d.fragenbank||[]).length?`<p>Alle ${(d.fragenbank||[]).length} Fragen der Fragenbank sind in dieser Rechnung enthalten. Die Fragen ohne Platz im Plan stehen in der Liste oben.</p>`:""}`
         :`<p>Die Zeit reicht für den kompletten Stoff.${plan.repeats?" Weil noch Zeit übrig war, stehen zusätzlich Wiederholungen im Plan.":""}${plan.plenty?" Du hast deutlich mehr Zeit, als der Stoff braucht. Deshalb sind deine Lerntage kürzer als deine freie Zeit.":""}</p>`}
       ${plan.reserveCount?`<p class="muted">Die letzten ${plan.reserveCount===1?"einen Tag":"zwei Tage"} vor dem Ziel sind für Probeklausuren und Wiederholungen reserviert.</p>`:""}
       <div class="bar"><i style="width:${allTasks.length?Math.round(doneCount/allTasks.length*100):0}%"></i></div>
