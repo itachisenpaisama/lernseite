@@ -65,9 +65,32 @@ table.plain th,table.plain td{border-bottom:1px solid var(--border);padding:9px 
 .stat{display:flex;gap:22px;flex-wrap:wrap} .stat div b{font-size:1.5rem;display:block}
 .steps{margin:.4em 0;padding-left:1.3em} .steps li{margin:.35em 0}
 footer{max-width:980px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font-size:.9rem}
-@media (max-width:600px){h1{font-size:1.4rem}.bigabbr{font-size:2rem}
-.controls label{min-width:0;max-width:100%}
-.controls select{max-width:calc(100vw - 150px)}}
+@media (max-width:600px){h1{font-size:1.4rem}.bigabbr{font-size:2rem}}
+.schaubild{display:grid;gap:10px;margin:14px 0}
+.band{background:var(--surface2);border:1px solid var(--border);border-left:5px solid var(--accent);border-radius:12px;padding:14px 16px}
+.band h4{margin:0 0 6px;font-size:1.05rem}
+.band p{margin:4px 0}
+.band .flow{color:var(--muted);font-size:.95rem}
+.taskbody p,.answer p{margin:.55em 0}
+.taskbody{overflow-wrap:break-word}
+@media (max-width:600px){
+ main{padding:16px 12px 60px}
+ .card{padding:15px 14px;margin:12px 0}
+ .grid{grid-template-columns:1fr}
+ .nav{flex-wrap:nowrap;overflow-x:auto;padding:10px 12px;-webkit-overflow-scrolling:touch}
+ .nav a{white-space:nowrap}
+ .controls{flex-direction:column;align-items:stretch;gap:10px}
+ .controls label{display:block;width:100%}
+ .controls select{width:100%;max-width:100%;margin-top:4px}
+ .btnrow .btn{flex:1 1 auto;text-align:center}
+ .answer table,.taskbody table,table.plain{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;font-size:.95rem}
+ .answer td,.taskbody td,table.plain td{min-width:110px}
+ .clozeitem input{width:100%;max-width:100%;margin:6px 0;font-size:1rem;padding:9px 10px}
+ .qtext{font-size:1.05rem}
+ .stat{gap:14px}
+ .timer{font-size:1.4rem}
+}
+
 </style>
 </head>
 <body>
@@ -145,6 +168,14 @@ function viewHub(){
       </ol></div>`;
 }
 
+
+function schaubildHtml(mod){
+  if(!mod.schaubild) return "";
+  return `<div class="card"><h3 style="margin-top:0">Das ITSM Schaubild in drei Bändern</h3>
+  <p class="muted">Lies die Bänder von oben nach unten. Du musst das Schaubild nicht nachzeichnen. Du musst jeden Bereich erklären können.</p>
+  <div class="schaubild">${mod.schaubild.map(b=>`<div class="band"><h4>${esc(b[0])}</h4><p>${esc(b[1])}</p><p class="flow">${esc(b[2])}</p></div>`).join("")}</div></div>`;
+}
+
 /* ---------- Modul Start ---------- */
 function viewModule(mod){
   renderNav(mod,null);
@@ -167,6 +198,7 @@ function viewModule(mod){
       </div>
       <div class="bar"><i style="width:${total?Math.round(known/total*100):0}%"></i></div>
     </div>
+    ${schaubildHtml(mod)}
     <h2>Bereiche</h2>
     <div class="grid">${sectionsFor(mod).map(([key,label,desc])=>`
       <div class="card"><h3>${label}</h3><p>${desc}</p>
@@ -459,6 +491,7 @@ function viewProbe(mod){
       <button class="btn ghost" id="probeStop">Timer zurücksetzen</button>
       <span class="timer ${probe.seconds!==null&&probe.seconds<=300?"low":""}" id="probeTimer">${probe.seconds===null?fmtTime(probe.minutes*60):fmtTime(probe.seconds)}</span>
     </div>
+    ${probe.n===1?schaubildHtml(mod):""}
     ${p.aufgaben.map((a,i)=>`<div class="card"><h3 style="margin-top:0">${esc(a.title)}</h3>
       <div class="taskbody">${a.taskHtml}</div>
       ${probe.revealed[probe.n+"_"+i]

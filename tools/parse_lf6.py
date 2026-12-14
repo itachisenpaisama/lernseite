@@ -64,16 +64,28 @@ for m in re.finditer(r"\*\*Antwort (\d+)\*\*\n(.*?)(?=\n\*\*Antwort \d+|\n### |\
     answers[int(m.group(1))] = m.group(2).strip()
 # Zusatz 79-90
 zusatz = fb.split("## 4. Zusatzfragen")[1]
-qpart, apart = zusatz.split("### Lösungen 79 bis 90")
+qpart, apart = zusatz.split("### Lösungen 79 bis 87")
 for m in re.finditer(r"^(\d+)\.\s+(.*?)(?=^\d+\.\s|\Z)", qpart, re.M | re.S):
     n = int(m.group(1))
-    if 79 <= n <= 90:
+    if 79 <= n <= 87:
         questions[n] = {"n": n, "topic": "Zusatz Unterrichtsunterlagen", "type": "Erklärung",
                         "q": "\n".join(l.strip() for l in m.group(2).strip().splitlines() if l.strip())}
 for m in re.finditer(r"^(\d+)\.\s+(.*)$", apart, re.M):
     n = int(m.group(1))
-    if 79 <= n <= 90:
+    if 79 <= n <= 87:
         answers[n] = m.group(2).strip()
+
+# Altklausur Auswertung Teil 4 als Fragen 88-97
+ak = read("altklausur-auswertung.md")
+teil4 = ak.split("## Teil 4: Neue Übungsfragen")[1]
+q4, a4 = teil4.split("## Lösungen zu den Übungsfragen")
+for m in re.finditer(r"^Frage (\d+), ([^\n]*):\n(.*?)(?=^Frage \d+, |\Z)", q4, re.M | re.S):
+    n = 87 + int(m.group(1))
+    questions[n] = {"n": n, "topic": "Thema 5 Altklausur Auswertung", "type": "Übung",
+                    "q": "\n".join(l.strip() for l in m.group(2).strip().splitlines() if l.strip())}
+for m in re.finditer(r"^Lösung zu Frage (\d+):\n(.*?)(?=^Lösung zu Frage \d+|^## |\Z)", a4, re.M | re.S):
+    answers[87 + int(m.group(1))] = m.group(2).strip()
+
 fragenbank = []
 for n in sorted(questions):
     q = questions[n]; q["a"] = answers.get(n, ""); q["aHtml"] = md_html(q["a"])
